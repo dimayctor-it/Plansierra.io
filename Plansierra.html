@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dashboard SharePoint - Plan Sierra (114 sitios con ID)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1e293b;
+            padding: 24px 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: 28px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e3c2c, #2b5e3b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .dashboard-header p {
+            color: #475569;
+            margin-top: 8px;
+            font-size: 0.95rem;
+            border-left: 3px solid #2b5e3b;
+            padding-left: 14px;
+        }
+
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            flex: 1 1 180px;
+            border-radius: 24px;
+            padding: 18px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9eef3;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #5b6e8c;
+        }
+
+        .stat-number {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #0f2b1d;
+            margin-top: 8px;
+            line-height: 1.2;
+        }
+
+        .stat-sub {
+            font-size: 0.7rem;
+            color: #5f7f6b;
+            margin-top: 6px;
+        }
+
+        .toolbar {
+            background: white;
+            border-radius: 20px;
+            padding: 14px 20px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-wrapper {
+            flex: 2;
+            min-width: 220px;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #cfdfd4;
+            background: #fefefe;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            font-family: 'Inter', monospace;
+        }
+
+        .search-wrapper input:focus {
+            outline: none;
+            border-color: #2b5e3b;
+            box-shadow: 0 0 0 2px rgba(43,94,59,0.2);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-badge {
+            background: #f8fafc;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid #dce5e6;
+            transition: all 0.2s;
+            color: #334155;
+        }
+
+        .filter-badge.active {
+            background: #1e462f;
+            border-color: #1e462f;
+            color: white;
+        }
+
+        .filter-badge.restrictive {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+        .filter-badge.restrictive.active {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            color: white;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1px solid #cbd5e1;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #eef2f6;
+            overflow-x: auto;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .sites-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            min-width: 1050px;
+        }
+
+        .sites-table th {
+            text-align: left;
+            padding: 18px 16px;
+            background-color: #fbfdfc;
+            border-bottom: 1px solid #e2eddf;
+            font-weight: 600;
+            color: #2c4b36;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .sites-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #ecf3ef;
+            vertical-align: middle;
+            color: #1e2f2a;
+        }
+
+        .sites-table tr:hover td {
+            background-color: #fafef8;
+        }
+
+        .badge-true {
+            background: #dff0e4;
+            color: #166534;
+            border-radius: 40px;
+            padding: 4px 10px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .badge-false {
+            background: #fee9e6;
+            color: #b91c1c;
+            border-radius: 40px;
+            padding: 4px 10px;
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+
+        .site-name {
+            font-weight: 600;
+            color: #1b3b2c;
+        }
+
+        .email-cell {
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: #4b6b5c;
+            word-break: break-all;
+            max-width: 220px;
+        }
+
+        .date-cell {
+            white-space: nowrap;
+            font-size: 0.75rem;
+        }
+
+        .footer-note {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6f8f7c;
+            border-top: 1px solid #dee6e0;
+            padding-top: 20px;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 16px;
+            }
+            .stat-card {
+                min-width: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1> Centros SharePoint · Plan Sierra</h1>
+        <p>Auditoría de <strong>114 sitios</strong> con ID numérico (1 al 114). Actividad, configuración de correo externo y copias a miembros.</p>
+    </div>
+
+    <div class="stats-grid" id="statsContainer">
+        <div class="stat-card"><div class="stat-label">Total sitios</div><div class="stat-number" id="totalSites">-</div><div class="stat-sub">con ID asignado</div></div>
+        <div class="stat-card"><div class="stat-label">Permitir externos</div><div class="stat-number" id="externalCount">-</div><div class="stat-sub">"True" (ajenos pueden enviar)</div></div>
+        <div class="stat-card"><div class="stat-label">Copias a miembros</div><div class="stat-number" id="copyMembersCount">-</div><div class="stat-sub">Enviar copias bandeja entrada</div></div>
+        <div class="stat-card"><div class="stat-label">Actividad reciente</div><div class="stat-number" id="recentActivityCount">-</div><div class="stat-sub">desde 01/05/2025</div></div>
+    </div>
+
+    <div class="toolbar">
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="🔍 Buscar por ID, nombre o correo..." autocomplete="off">
+        </div>
+        <div class="filter-group">
+            <span class="filter-badge" data-filter="external">📧 Envío externo = Sí</span>
+            <span class="filter-badge" data-filter="copies">📬 Copias a miembros = Sí</span>
+            <span class="filter-badge restrictive" data-filter="restricted">🚫 Sin externos Y sin copias</span>
+            <span class="filter-badge" data-filter="inactive">⏳ Sin actividad reciente</span>
+            <button class="reset-btn" id="resetFilters">Limpiar filtros</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="sites-table" id="sitesTable">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">ID</th>
+                    <th>Site name</th>
+                    <th>Correo electrónico</th>
+                    <th>Permitir ajenos enviar correos</th>
+                    <th>Copiar correos a bandejas miembros</th>
+                    <th>Date created</th>
+                    <th>Last activity (UTC)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="7" style="text-align:center;">Cargando 114 sitios con ID...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer-note">
+📌 Datos basados en el archivo "Sites_20260506144522255.xlsx". Última versión 1 de mayo de 2025. "Departamento de Técnologia".
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // DATOS COMPLETOS: 114 SITIOS con ID asignado (1 al 114)
+    // Orden exacto según el archivo Excel proporcionado
+    // ============================================================
+    const allSites = [
+        { id: 1, name: "Acueductos", email: "Acueductos@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "05/05/2023 16:29:26", lastActivity: "" },
+        { id: 2, name: "Administración y Finanzas", email: "administracion@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "24/02/2025 15:30:46", lastActivity: "18/02/2026 0:00:00" },
+        { id: 3, name: "Agencia Agroforestal", email: "agroforestal@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "22/03/2023 13:46:25", lastActivity: "29/04/2026 0:00:00" },
+        { id: 4, name: "Agencia Social", email: "asocial@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 16:03:23", lastActivity: "08/04/2026 0:00:00" },
+        { id: 5, name: "AGROSAVIA", email: "AGROSAVIA@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "11/10/2023 18:35:46", lastActivity: "08/10/2024 0:00:00" },
+        { id: 6, name: "Almacén Principal", email: "almacen@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 14:32:03", lastActivity: "28/04/2026 0:00:00" },
+        { id: 7, name: "Aplicaciones", email: "N/A", externalAllowed: false, sendCopies: false, dateCreated: "09/02/2023 13:12:26", lastActivity: "30/04/2026 0:00:00" },
+        { id: 8, name: "ASODEMUPLA", email: "ASODEMUPLA@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 15:58:40", lastActivity: "" },
+        { id: 9, name: "Auditoria", email: "Auditoria@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "15/04/2024 13:55:13", lastActivity: "22/04/2026 0:00:00" },
+        { id: 10, name: "Avance de POA Mayo 2023", email: "AvancedePOAMayo2023@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 18:45:49", lastActivity: "" },
+        { id: 11, name: "Avance POA MAYO 2023", email: "AvancePOAMAYO2023@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 18:59:48", lastActivity: "04/04/2024 0:00:00" },
+        { id: 12, name: "Café", email: "Caf@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "24/04/2023 19:50:00", lastActivity: "" },
+        { id: 13, name: "Campamento", email: "Campamento@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:16", lastActivity: "" },
+        { id: 14, name: "CIERRE DE MES", email: "CIERREDEMES@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 16:17:34", lastActivity: "" },
+        { id: 15, name: "Comité Técnico Operativo", email: "cto@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "22/03/2023 14:26:21", lastActivity: "20/04/2026 0:00:00" },
+        { id: 16, name: "Compras y Adquisiciones", email: "compras@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "10/01/2023 15:07:00", lastActivity: "17/10/2025 0:00:00" },
+        { id: 17, name: "Comunicaciones Plan Sierra", email: "comunicaciones@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 14:51:15", lastActivity: "27/06/2025 0:00:00" },
+        { id: 18, name: "Contabilidad", email: "contabilidad@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "11/01/2023 16:01:48", lastActivity: "30/04/2026 0:00:00" },
+        { id: 19, name: "Contraloría", email: "Contraloria@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "30/08/2023 19:06:58", lastActivity: "05/09/2025 0:00:00" },
+        { id: 20, name: "Convenios: Créditos y Cobros", email: "ConveniosCrditosyCobros@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "29/08/2023 20:17:06", lastActivity: "28/04/2026 0:00:00" },
+        { id: 21, name: "Créditos Plan Sierra", email: "creditos@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 15:40:44", lastActivity: "30/04/2026 0:00:00" },
+        { id: 22, name: "cubrimiento del poa", email: "cubrimientodelpoa@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 18:48:00", lastActivity: "" },
+        { id: 23, name: "CUMPLIMIENTO DEL POA 2023", email: "CUMPLIMIENTODELPOA2023@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 18:48:11", lastActivity: "" },
+        { id: 24, name: "DEPARTAMENTO CONT.", email: "DEPARTAMENTOCONT@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "26/05/2023 16:56:59", lastActivity: "22/04/2026 0:00:00" },
+        { id: 25, name: "Desarrollo Socioeconómico", email: "d.socioeconomico@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 15:44:13", lastActivity: "12/08/2024 0:00:00" },
+        { id: 26, name: "Documentación Administrativa", email: "DocumentacinAdministrativa@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "29/08/2023 13:17:03", lastActivity: "20/02/2026 0:00:00" },
+        { id: 27, name: "Documentos para revisión", email: "Documentospararevisin@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "31/08/2023 19:21:02", lastActivity: "30/04/2026 0:00:00" },
+        { id: 28, name: "Dudas sobre nomina", email: "Dudassobrenomina@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:21", lastActivity: "" },
+        { id: 29, name: "Entrega de Materiales Sistemas de Riego, Guayubín", email: "EntregadeMaterialesSistemasdeRiegoGuayubn@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "02/06/2023 19:24:57", lastActivity: "" },
+        { id: 30, name: "Estancia Investigación (España)", email: "EstanciaInvestigacinEspaa@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:03:05", lastActivity: "" },
+        { id: 31, name: "Facilitación Santiago", email: "facilitacionstgo@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "11/11/2024 15:33:33", lastActivity: "24/03/2026 0:00:00" },
+        { id: 32, name: "Finanzas", email: "finanzas@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "31/03/2023 12:05:22", lastActivity: "17/12/2025 0:00:00" },
+        { id: 33, name: "Fortalecimiento Organizacional", email: "FortalecimientoOrganizacional@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "15/09/2023 14:42:29", lastActivity: "30/04/2026 0:00:00" },
+        { id: 34, name: "Frutales", email: "Frutales@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 19:41:55", lastActivity: "01/04/2025 0:00:00" },
+        { id: 35, name: "Gerencia", email: "gerencia@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 15:47:50", lastActivity: "20/11/2025 0:00:00" },
+        { id: 36, name: "Gestión Humana", email: "gestionhumana@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 15:42:57", lastActivity: "07/01/2026 0:00:00" },
+        { id: 37, name: "Gestores", email: "Gestores@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:03", lastActivity: "15/04/2026 0:00:00" },
+        { id: 38, name: "Gestores Agencia Agroforestal", email: "GestoresAgenciaAgroforestal@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:03", lastActivity: "07/01/2026 0:00:00" },
+        { id: 39, name: "Gestores de la Vicepresidencia Ejecutiva", email: "GestoresdelaVicepresidenciaEjecutiva@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "18/11/2024 18:29:22", lastActivity: "" },
+        { id: 40, name: "Group for Answers in Viva Engage – DO NOT DELETE 99828211712", email: "", externalAllowed: false, sendCopies: false, dateCreated: "25/10/2023 13:59:10", lastActivity: "" },
+        { id: 41, name: "Grupo I", email: "grupoi@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "20/01/2026 12:59:20", lastActivity: "20/01/2026 0:00:00" },
+        { id: 42, name: "Grupo II", email: "grupoii@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "20/01/2026 13:04:14", lastActivity: "20/01/2026 0:00:00" },
+        { id: 43, name: "Habilitación Sectorial Ministerio de Agricultura", email: "HabilitacinSectorialMinisteriodeAgricultura@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "22/08/2023 18:01:30", lastActivity: "" },
+        { id: 44, name: "INAJE Y AMINILLA", email: "INAJEYAMINILLA@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 16:18:36", lastActivity: "" },
+        { id: 45, name: "Info Plan Sierra", email: "info@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 15:53:13", lastActivity: "27/06/2025 0:00:00" },
+        { id: 46, name: "Inoa y Sui", email: "InoaySui@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "24/04/2023 19:19:56", lastActivity: "" },
+        { id: 47, name: "INTRANET - Plan Sierra, Inc.", email: "N/A", externalAllowed: false, sendCopies: false, dateCreated: "16/02/2023 20:39:28", lastActivity: "02/05/2024 0:00:00" },
+        { id: 48, name: "Investigación", email: "investigacion@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "10/01/2023 14:57:58", lastActivity: "30/04/2026 0:00:00" },
+        { id: 49, name: "Jornada dia 28", email: "Jornadadia28@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:14:10", lastActivity: "" },
+        { id: 50, name: "LAS ARBORIZACIONES", email: "LASARBORIZACION@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "12/05/2023 18:36:49", lastActivity: "07/04/2025 0:00:00" },
+        { id: 51, name: "Lombricultura", email: "Lombricultura@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:03:21", lastActivity: "" },
+        { id: 52, name: "M&E", email: "ME@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "10/01/2023 20:04:18", lastActivity: "24/03/2026 0:00:00" },
+        { id: 53, name: "Mao", email: "Mao@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 16:18:34", lastActivity: "12/10/2023 0:00:00" },
+        { id: 54, name: "Mayo-Junio Unidad de Investigación", email: "Mayo-JunioUnidaddeInvestigacin@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "03/05/2023 12:40:17", lastActivity: "" },
+        { id: 55, name: "Meta del año 2023", email: "Metadelao2023@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:00:30", lastActivity: "" },
+        { id: 56, name: "Micro Cuenca Bao", email: "MicroCuencaBao@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "12/05/2023 16:17:00", lastActivity: "" },
+        { id: 57, name: "Microcuenca Amina", email: "MicrocuencaAmina@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "24/04/2023 19:39:54", lastActivity: "02/03/2026 0:00:00" },
+        { id: 58, name: "microcuenca yaguajal", email: "microcuencayaguajal@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 19:03:02", lastActivity: "" },
+        { id: 59, name: "MICRO-CUENCA-BAO", email: "MICRO-CUENCA-BAO@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "12/05/2023 16:13:51", lastActivity: "" },
+        { id: 60, name: "Monitoreo Operativo", email: "MonitoreoOperativo@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "24/02/2023 12:48:44", lastActivity: "26/04/2026 0:00:00" },
+        { id: 61, name: "Obras, Mantenimiento y Logística", email: "obras@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "22/03/2023 13:39:42", lastActivity: "11/02/2026 0:00:00" },
+        { id: 62, name: "Office 365", email: "Office365@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:03:15", lastActivity: "" },
+        { id: 63, name: "Oficina Plan Sierra", email: "oficina@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "08/02/2023 20:12:48", lastActivity: "16/04/2026 0:00:00" },
+        { id: 64, name: "Oficina Principal", email: "OficinaPrincipal@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "17/04/2026 19:12:57", lastActivity: "17/04/2026 0:00:00" },
+        { id: 65, name: "Organizaciones trabajo PPMujer 2023", email: "OrganizacionestrabajoPPMujer2023@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:31:20", lastActivity: "05/03/2026 0:00:00" },
+        { id: 66, name: "Perfiles y Presupuestos Centro Los Montones", email: "PerfilesyPresupuestosCentroLosMontones@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:02:55", lastActivity: "" },
+        { id: 67, name: "Plan de Mentira", email: "PlandeMentira@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "29/09/2023 15:33:41", lastActivity: "" },
+        { id: 68, name: "Plan de Seguridad", email: "PlandeSeguridad@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:04:39", lastActivity: "" },
+        { id: 69, name: "Plan de Unidad de Infraestructura", email: "PlandeUnidaddeInfraestructura@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 15:58:51", lastActivity: "16/02/2026 0:00:00" },
+        { id: 70, name: "PLAN SIERRA INC", email: "PLANSIERRAINC@plansierrainc.onmicrosoft.com", externalAllowed: false, sendCopies: false, dateCreated: "04/01/2023 14:59:16", lastActivity: "27/04/2026 0:00:00" },
+        { id: 71, name: "Planificación semanal Agencia Agroforestal", email: "PlanificacinsemanalAgenciaAgroforestal@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:10:18", lastActivity: "" },
+        { id: 72, name: "PPMUJER2023", email: "PPMUJER2023@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:02:56", lastActivity: "" },
+        { id: 73, name: "Practica de Frutas", email: "PracticadeFrutas@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 19:26:07", lastActivity: "" },
+        { id: 74, name: "Producción de Plantas", email: "Produccindeplantas@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 20:00:42", lastActivity: "25/02/2026 0:00:00" },
+        { id: 75, name: "Programa Gestión Ambiental, Agua y Salud", email: "ProgramaGestinAmbientalAguaySalud@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "10/04/2023 19:56:22", lastActivity: "24/03/2026 0:00:00" },
+        { id: 76, name: "PROYECTO", email: "PROYECTO@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 18:46:20", lastActivity: "07/10/2024 0:00:00" },
+        { id: 77, name: "Proyecto de Reingeniería de Procesos", email: "reingenieradeprocesos@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "10/04/2024 19:53:18", lastActivity: "06/04/2026 0:00:00" },
+        { id: 78, name: "Proyecto Los Montones", email: "ProyectoLosMontones@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 18:46:04", lastActivity: "" },
+        { id: 79, name: "Proyecto Siembra de Café", email: "ProyectoSiembradeCaf@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 19:59:02", lastActivity: "" },
+        { id: 80, name: "Prueba de proyecto", email: "Pruebadeproyecto@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 19:58:10", lastActivity: "" },
+        { id: 81, name: "Reclutamiento", email: "reclutamiento@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "04/06/2024 18:57:05", lastActivity: "" },
+        { id: 82, name: "Recopilación de Datos Prueba", email: "RecopilacindeDatosPrueba@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "12/05/2023 18:10:34", lastActivity: "09/01/2025 0:00:00" },
+        { id: 83, name: "Reforestación", email: "Reforestacin@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:01:29", lastActivity: "" },
+        { id: 84, name: "Revisión de casos", email: "Revisindecasos@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:05", lastActivity: "26/05/2023 0:00:00" },
+        { id: 85, name: "Revisión de Casos", email: "RevisindeCasos697@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:19", lastActivity: "28/04/2026 0:00:00" },
+        { id: 86, name: "SA M", email: "SAM@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:46", lastActivity: "15/04/2026 0:00:00" },
+        { id: 87, name: "sección trabajos cuenca bao", email: "seccintrabajoscuencabao@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "12/05/2023 16:18:11", lastActivity: "" },
+        { id: 88, name: "Seguridad Industrial y Física", email: "SeguridadIndustrialyFisica@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:57:50", lastActivity: "23/01/2026 0:00:00" },
+        { id: 89, name: "Semana Santa", email: "SemanaSanta@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:02:41", lastActivity: "" },
+        { id: 90, name: "Servicio de Documentación Agroforestal", email: "ServiciodeDocumentacinAgroforestal@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 19:03:23", lastActivity: "" },
+        { id: 91, name: "Servicios Generales", email: "serviciosgenerales@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "03/02/2026 18:28:24", lastActivity: "29/04/2026 0:00:00" },
+        { id: 92, name: "Siembra de cafe", email: "Siembradecafe@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 20:01:09", lastActivity: "" },
+        { id: 93, name: "Siembra de cafe", email: "Siembradecafe239@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 20:23:45", lastActivity: "23/05/2025 0:00:00" },
+        { id: 94, name: "Simulacro", email: "Simulacro@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "11/05/2023 19:01:58", lastActivity: "" },
+        { id: 95, name: "Sitio de comunicación", email: "", externalAllowed: false, sendCopies: false, dateCreated: "03/01/2023 20:32:19", lastActivity: "30/04/2026 0:00:00" },
+        { id: 96, name: "sub cuenca Guayubin.", email: "subcuencaGuayubin612@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 16:20:14", lastActivity: "" },
+        { id: 97, name: "Subasta Vehículo Plan Sierra", email: "SubastaVehculoPlanSierra@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:04:24", lastActivity: "29/10/2024 0:00:00" },
+        { id: 98, name: "Subcuenca de Ámina", email: "subcuencaamina@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "22/03/2023 14:47:27", lastActivity: "30/04/2026 0:00:00" },
+        { id: 99, name: "Subcuenca de Bao, Yaque y Babosico", email: "subcuencabao@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "22/03/2023 14:54:29", lastActivity: "30/04/2026 0:00:00" },
+        { id: 100, name: "Subcuenca de Guayubín, Maguaca y Chacuey", email: "subcuencaguayubin@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "22/03/2023 14:59:22", lastActivity: "30/04/2026 0:00:00" },
+        { id: 101, name: "Subcuenca de Mao", email: "subcuencamao@plansierra.org", externalAllowed: false, sendCopies: true, dateCreated: "22/03/2023 14:50:24", lastActivity: "30/04/2026 0:00:00" },
+        { id: 102, name: "Supervicion de plantacion", email: "Superviciondeplantacion@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 18:47:39", lastActivity: "" },
+        { id: 103, name: "Supervisión", email: "Supervisin@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 16:27:31", lastActivity: "" },
+        { id: 104, name: "Taller Office 365", email: "TallerOffice365@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:03:06", lastActivity: "" },
+        { id: 105, name: "todos unidos podemos mas", email: "todosunidospodemosmas@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 16:56:54", lastActivity: "28/08/2024 0:00:00" },
+        { id: 106, name: "Trabajo colaborativo", email: "Trabajocolaborativo@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 15:58:46", lastActivity: "" },
+        { id: 107, name: "Transportacion", email: "Transportacion@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "26/05/2023 16:16:34", lastActivity: "30/04/2026 0:00:00" },
+        { id: 108, name: "Ud. de TIC", email: "tic@plansierra.org", externalAllowed: true, sendCopies: true, dateCreated: "11/01/2023 13:15:36", lastActivity: "30/04/2026 0:00:00" },
+        { id: 109, name: "Unidad de Infraestructuras", email: "UnidaddeInfraestructuras@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "05/05/2023 16:29:05", lastActivity: "30/04/2026 0:00:00" },
+        { id: 110, name: "Unidad de Investigación y Monitoreo Ambiental", email: "", externalAllowed: false, sendCopies: false, dateCreated: "10/04/2023 17:03:34", lastActivity: "20/04/2026 0:00:00" },
+        { id: 111, name: "Unidad Infraestructura", email: "UnidadInfraestructura@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "13/02/2023 18:23:03", lastActivity: "30/04/2026 0:00:00" },
+        { id: 112, name: "Vacaciones", email: "Vacaciones@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "21/04/2023 16:06:21", lastActivity: "" },
+        { id: 113, name: "Vivero", email: "Vivero@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "14/09/2023 21:31:15", lastActivity: "25/02/2026 0:00:00" },
+        { id: 114, name: "VP", email: "VP@plansierra.org", externalAllowed: false, sendCopies: false, dateCreated: "07/09/2023 15:58:47", lastActivity: "10/03/2026 0:00:00" }
+    ];
+
+    console.log("Total sitios cargados con ID:", allSites.length); // 114
+
+    function isRecentActivity(dateStr) {
+        if (!dateStr || dateStr.trim() === "") return false;
+        const parts = dateStr.split(' ');
+        let datePart = parts[0];
+        let [day, month, year] = datePart.split('/');
+        if (!year || year.length < 4) return false;
+        const activityDate = new Date(`${year}-${month}-${day}`);
+        const cutoff = new Date('2025-05-01');
+        return activityDate >= cutoff;
+    }
+
+    let currentFilter = "all";
+    let searchTerm = "";
+
+    function renderDashboard() {
+        const filtered = allSites.filter(site => {
+            const matchSearch = searchTerm === "" || 
+                site.id.toString().includes(searchTerm) || 
+                site.name.toLowerCase().includes(searchTerm) || 
+                (site.email && site.email.toLowerCase().includes(searchTerm));
+            if (!matchSearch) return false;
+            if (currentFilter === "external") return site.externalAllowed === true;
+            if (currentFilter === "copies") return site.sendCopies === true;
+            if (currentFilter === "restricted") return site.externalAllowed === false && site.sendCopies === false;
+            if (currentFilter === "inactive") return !isRecentActivity(site.lastActivity);
+            return true;
+        });
+
+        document.getElementById("totalSites").innerText = allSites.length;
+        document.getElementById("externalCount").innerText = allSites.filter(s => s.externalAllowed).length;
+        document.getElementById("copyMembersCount").innerText = allSites.filter(s => s.sendCopies).length;
+        document.getElementById("recentActivityCount").innerText = allSites.filter(s => isRecentActivity(s.lastActivity)).length;
+
+        const tbody = document.getElementById("tableBody");
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">📭 No se encontraron sitios con los filtros aplicados.</td></tr>';
+            return;
+        }
+        let html = "";
+        for (let s of filtered) {
+            const externalBadge = s.externalAllowed ? '<span class="badge-true">✔ Sí</span>' : '<span class="badge-false">✖ No</span>';
+            const copiesBadge = s.sendCopies ? '<span class="badge-true">✔ Sí</span>' : '<span class="badge-false">✖ No</span>';
+            const lastAct = s.lastActivity && s.lastActivity !== "" ? s.lastActivity : "—";
+            html += `<tr>
+                        <td style="text-align:center; font-weight:600; color:#2c5a3a;">${s.id}</td>
+                        <td class="site-name">${escapeHtml(s.name)}</td>
+                        <td class="email-cell">${escapeHtml(s.email || "N/A")}</td>
+                        <td>${externalBadge}</td>
+                        <td>${copiesBadge}</td>
+                        <td class="date-cell">${s.dateCreated}</td>
+                        <td class="date-cell">${lastAct}</td>
+                      </tr>`;
+        }
+        tbody.innerHTML = html;
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchTerm = e.target.value.trim().toLowerCase(); renderDashboard(); });
+    document.querySelectorAll(".filter-badge").forEach(badge => {
+        badge.addEventListener("click", () => {
+            const filterVal = badge.getAttribute("data-filter");
+            currentFilter = filterVal;
+            document.querySelectorAll(".filter-badge").forEach(btn => btn.classList.remove("active"));
+            badge.classList.add("active");
+            renderDashboard();
+        });
+    });
+    document.getElementById("resetFilters").addEventListener("click", () => {
+        currentFilter = "all";
+        searchTerm = "";
+        document.getElementById("searchInput").value = "";
+        document.querySelectorAll(".filter-badge").forEach(btn => btn.classList.remove("active"));
+        renderDashboard();
+    });
+
+    renderDashboard();
+</script>
+</body>
+</html>
